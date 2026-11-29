@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: App (lint, tipos, pruebas, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Valores falsos solo para compilar; nunca uses llaves reales en CI.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder_000000
+      SUPABASE_SECRET_KEY: ci-valor-falso-que-no-debe-aparecer
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tipos
+        run: npm run typecheck
+      - name: Pruebas unitarias
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Sin secretos en el paquete del navegador
+        run: npm run revisar-secretos
+      - name: Dependencias sin vulnerabilidades altas
+        run: npm audit --audit-level=high --omit=dev
+
+  base-de-datos:
+    name: Base de datos (migraciones y pruebas RLS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - name: Levantar Postgres de Supabase y aplicar migraciones + seed
+        run: supabase db start
+      - name: Pruebas pgTAP (aislamiento, roles, auditoría)
+        run: supabase test db
+      - name: Lint de SQL
+        run: supabase db lint --level warning --fail-on error
