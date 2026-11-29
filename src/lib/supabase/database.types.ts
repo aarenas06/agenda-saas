@@ -1,0 +1,182 @@
+/**
+ * Tipos de la base de datos.
+ *
+ * Escritos a mano para la Fase 0 con el mismo formato que genera la CLI.
+ * Cuando tengas Supabase local corriendo, regénéralos con:
+ *   npm run db:tipos
+ */
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type Tabla<Fila, Insertar, Relaciones = []> = {
+  Row: Fila;
+  Insert: Insertar;
+  Update: Partial<Insertar>;
+  Relationships: Relaciones;
+};
+
+export type RolMiembro = "dueno" | "administrador" | "cajero" | "profesional";
+export type EstadoEmpresa = "activa" | "suspendida" | "baja";
+
+export type Database = {
+  public: {
+    Tables: {
+      planes: Tabla<
+        {
+          id: string;
+          codigo: string;
+          nombre: string;
+          limites: Json;
+          activo: boolean;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        { id?: string; codigo: string; nombre: string; limites?: Json; activo?: boolean }
+      >;
+      empresas: Tabla<
+        {
+          id: string;
+          nombre: string;
+          slug: string;
+          tipo_negocio: string;
+          documento: string | null;
+          ciudad: string;
+          celular: string | null;
+          estado: EstadoEmpresa;
+          plan_id: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        {
+          id?: string;
+          nombre: string;
+          slug: string;
+          tipo_negocio?: string;
+          documento?: string | null;
+          ciudad?: string;
+          celular?: string | null;
+          estado?: EstadoEmpresa;
+          plan_id?: string | null;
+        },
+        [
+          {
+            foreignKeyName: "empresas_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "planes";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      sedes: Tabla<
+        {
+          id: string;
+          empresa_id: string;
+          nombre: string;
+          direccion: string | null;
+          ciudad: string | null;
+          celular: string | null;
+          zona_horaria: string;
+          activa: boolean;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        {
+          id?: string;
+          empresa_id: string;
+          nombre: string;
+          direccion?: string | null;
+          ciudad?: string | null;
+          celular?: string | null;
+          zona_horaria?: string;
+          activa?: boolean;
+        },
+        [
+          {
+            foreignKeyName: "sedes_empresa_id_fkey";
+            columns: ["empresa_id"];
+            isOneToOne: false;
+            referencedRelation: "empresas";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      perfiles: Tabla<
+        {
+          id: string;
+          nombre_completo: string | null;
+          celular: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        { id: string; nombre_completo?: string | null; celular?: string | null }
+      >;
+      miembros: Tabla<
+        {
+          id: string;
+          empresa_id: string;
+          usuario_id: string;
+          rol: RolMiembro;
+          sede_id: string | null;
+          activo: boolean;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        {
+          id?: string;
+          empresa_id: string;
+          usuario_id: string;
+          rol: RolMiembro;
+          sede_id?: string | null;
+          activo?: boolean;
+        },
+        [
+          {
+            foreignKeyName: "miembros_empresa_id_fkey";
+            columns: ["empresa_id"];
+            isOneToOne: false;
+            referencedRelation: "empresas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "miembros_usuario_id_fkey";
+            columns: ["usuario_id"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      super_admins: Tabla<
+        { usuario_id: string; created_at: string; created_by: string | null },
+        { usuario_id: string }
+      >;
+      auditoria: Tabla<
+        {
+          id: number;
+          empresa_id: string | null;
+          usuario_id: string | null;
+          rol_db: string;
+          tabla: string;
+          registro_id: string | null;
+          accion: "INSERT" | "UPDATE" | "DELETE";
+          antes: Json | null;
+          despues: Json | null;
+          ip: string | null;
+          created_at: string;
+        },
+        never
+      >;
+    };
+    Views: { [_ in never]: never };
+    Functions: { [_ in never]: never };
+    Enums: {
+      rol_miembro: RolMiembro;
+      estado_empresa: EstadoEmpresa;
+    };
+    CompositeTypes: { [_ in never]: never };
+  };
+};

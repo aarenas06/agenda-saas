@@ -1,0 +1,71 @@
+-- =============================================================================
+-- Datos de prueba SOLO para desarrollo local (`npx supabase db reset`).
+-- Nunca se aplica en producción.
+--
+-- Usuarios (contraseña para todos: Demo12345):
+--   super@demo.local        super-admin de la plataforma
+--   dueno@demo.local        dueño de "Barbería Demo"
+--   admin@demo.local        administrador de "Barbería Demo"
+--   cajero@demo.local       cajero de "Barbería Demo"
+--   profesional@demo.local  profesional de "Barbería Demo"
+--   otra@demo.local         dueña de "Salón Otra Empresa" (para probar aislamiento)
+-- =============================================================================
+
+do $$
+declare
+  u record;
+begin
+  for u in
+    select * from (values
+      ('00000000-0000-4000-8000-000000000001'::uuid, 'super@demo.local',       'Diego (super-admin)'),
+      ('00000000-0000-4000-8000-000000000002'::uuid, 'dueno@demo.local',       'Dueño Demo'),
+      ('00000000-0000-4000-8000-000000000003'::uuid, 'admin@demo.local',       'Administradora Demo'),
+      ('00000000-0000-4000-8000-000000000004'::uuid, 'cajero@demo.local',      'Cajero Demo'),
+      ('00000000-0000-4000-8000-000000000005'::uuid, 'profesional@demo.local', 'Profesional Demo'),
+      ('00000000-0000-4000-8000-000000000006'::uuid, 'otra@demo.local',        'Dueña Otra Empresa')
+    ) as t(id, email, nombre)
+  loop
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change
+    ) values (
+      '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
+      extensions.crypt('Demo12345', extensions.gen_salt('bf')), now(),
+      '{"provider":"email","providers":["email"]}', jsonb_build_object('nombre_completo', u.nombre),
+      now(), now(), '', '', '', ''
+    );
+    insert into auth.identities (id, provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (
+      gen_random_uuid(), u.id::text, u.id,
+      jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+      'email', now(), now(), now()
+    );
+  end loop;
+end;
+$$;
+
+insert into public.super_admins (usuario_id) values ('00000000-0000-4000-8000-000000000001');
+
+insert into public.planes (id, codigo, nombre, limites) values
+  ('00000000-0000-4000-9000-000000000001', 'piloto', 'Piloto',
+   '{"profesionales": 6, "sedes": 1, "mensajes_mes": 0}');
+
+insert into public.empresas (id, nombre, slug, tipo_negocio, ciudad, plan_id) values
+  ('00000000-0000-4000-a000-000000000001', 'Barbería Demo', 'barberia-demo', 'barberia', 'Neiva',
+   '00000000-0000-4000-9000-000000000001'),
+  ('00000000-0000-4000-a000-000000000002', 'Salón Otra Empresa', 'salon-otra-empresa', 'salon_belleza', 'Neiva',
+   '00000000-0000-4000-9000-000000000001');
+
+insert into public.sedes (id, empresa_id, nombre, direccion) values
+  ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000001', 'Principal', 'Calle 10 # 5-20'),
+  ('00000000-0000-4000-b000-000000000002', '00000000-0000-4000-a000-000000000002', 'Principal', 'Carrera 7 # 12-40');
+
+insert into public.miembros (empresa_id, usuario_id, rol, sede_id) values
+  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-8000-000000000002', 'dueno', null),
+  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-8000-000000000003', 'administrador', null),
+  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-8000-000000000004', 'cajero',
+   '00000000-0000-4000-b000-000000000001'),
+  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-8000-000000000005', 'profesional',
+   '00000000-0000-4000-b000-000000000001'),
+  ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-8000-000000000006', 'dueno', null);
