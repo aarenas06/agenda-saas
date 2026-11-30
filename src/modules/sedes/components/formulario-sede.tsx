@@ -4,7 +4,7 @@ import { useActionState } from "react";
 
 import { Campo } from "@/components/ui/campo";
 import { BotonPrincipal } from "@/components/ui/opciones";
-import type { EstadoFormulario } from "@/modules/equipo/schema";
+import type { EstadoFormulario } from "@/lib/formularios";
 import type { CampoSede } from "../schema";
 
 type Sede = { id: string; nombre: string; direccion: string | null; ciudad: string | null; celular: string | null };

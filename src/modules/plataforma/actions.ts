@@ -11,8 +11,8 @@ import {
   descartarInvitacion,
   invitarPorCorreo,
   obtenerClienteAdmin,
-  registrarError,
 } from "@/lib/auth/invitaciones";
+import { registrarError } from "@/lib/acciones";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { esquemaCambioEstado, esquemaNegocio, type CampoNegocio, type EstadoFormularioNegocio } from "./schema";
 

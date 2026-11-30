@@ -60,7 +60,7 @@ npx supabase migration new <nombre>   # nueva migración
 ```
 src/
   app/                 rutas (ingresar, panel/[empresa], admin)
-  modules/<modulo>/    actions.ts · queries.ts · schema.ts · components/   ← un módulo de negocio
+  modules/<modulo>/    actions.ts · queries.ts · schema.ts · components/ · README.md   ← un módulo de negocio
   lib/                 supabase/ (clientes y tipos), auth/ (sesión y permisos), env, formato
   components/ui/       componentes base (button, input, label)
   proxy.ts             refresca sesión y redirige rutas privadas (no es la autorización real)
@@ -73,6 +73,11 @@ tests/unit/            Vitest
                        ui-minimalista, frontend-design
 .claude/agents/        revisor-seguridad
 ```
+
+Guía para quien viene de PHP MVC y patrón de 4 pasos de las acciones: `docs/arquitectura.md`.
+Antes de tocar un módulo, lee su `README.md`; al cambiar reglas, tablas o archivos, actualízalo.
+Ayudas de acciones: `src/lib/acciones.ts` (`exigirPermiso`, `listo`) y `src/lib/formularios.ts`
+(`leerFormulario`, `conError`).
 
 Funciones de autorización SQL en el esquema `privado` (no expuesto por la API):
 `privado.auth_empresas()`, `privado.tiene_rol(empresa, roles[])`, `privado.empresa_operativa(empresa)`,

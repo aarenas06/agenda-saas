@@ -16,9 +16,14 @@ import { obtenerEquipo } from "@/modules/equipo/queries";
 
 export const metadata: Metadata = { title: "Equipo" };
 
+/**
+ * Controlador de lectura (GET) de Equipo:
+ * 1. ¿quién eres y puedes entrar?  2. traer los datos  3. pintar la vista con las acciones.
+ * `.bind(null, slug)` deja cada acción lista con el negocio ya puesto.
+ */
 export default async function PaginaEquipo({ params }: PageProps<"/panel/[empresa]/equipo">) {
   const { empresa: slug } = await params;
-  const membresia = await exigirMembresia(slug);
+  const membresia = await exigirMembresia(slug); // sin acceso a este negocio: 404
   if (!puede(membresia.rol, "profesionales.gestionar")) notFound();
 
   const equipo = await obtenerEquipo(membresia);

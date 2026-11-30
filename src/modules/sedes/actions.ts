@@ -1,12 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+// Acción de Sede: editar nombre, dirección, ciudad y WhatsApp de la sede.
 
-import { registrarError } from "@/lib/auth/invitaciones";
-import { puede } from "@/lib/auth/permisos";
-import { exigirMembresia } from "@/lib/auth/sesion";
+import { MENSAJES, exigirPermiso, listo, registrarError } from "@/lib/acciones";
+import { conError, leerFormulario, type EstadoFormulario } from "@/lib/formularios";
 import { crearClienteServidor } from "@/lib/supabase/server";
-import { erroresPorCampo, valoresDe, type EstadoFormulario } from "@/modules/equipo/schema";
 import { CAMPOS_SEDE, esquemaSede, type CampoSede } from "./schema";
 
 export async function editarSede(
@@ -14,16 +12,16 @@ export async function editarSede(
   _previo: EstadoFormulario<CampoSede>,
   formData: FormData,
 ): Promise<EstadoFormulario<CampoSede>> {
-  const membresia = await exigirMembresia(slug);
-  if (!puede(membresia.rol, "sedes.editar")) return { error: "No tienes permiso para editar la sede." };
-  if (membresia.empresa.estado !== "activa")
-    return { error: "El negocio está suspendido: no se pueden hacer cambios." };
+  // 1. Permiso
+  const { membresia, error: sinPermiso } = await exigirPermiso(slug, "sedes.editar");
+  if (!membresia) return { error: sinPermiso };
 
-  const datos = esquemaSede.safeParse(Object.fromEntries(formData));
-  if (!datos.success)
-    return { campos: erroresPorCampo(datos.error, CAMPOS_SEDE), valores: valoresDe(formData, CAMPOS_SEDE) };
-  const { id, ...cambios } = datos.data;
+  // 2. Validar
+  const { datos, respuesta } = leerFormulario(esquemaSede, formData, CAMPOS_SEDE);
+  if (!datos) return respuesta;
+  const { id, ...cambios } = datos;
 
+  // 3. Guardar (RLS revisa otra vez que la sede sea de este negocio)
   const supabase = await crearClienteServidor();
   const { data, error } = await supabase
     .from("sedes")
@@ -31,13 +29,12 @@ export async function editarSede(
     .eq("id", id)
     .eq("empresa_id", membresia.empresa.id)
     .select("id");
-  if (error || !data?.length) {
-    if (error) registrarError("editarSede", error);
-    const valores = valoresDe(formData, CAMPOS_SEDE);
-    if (error?.code === "23505") return { campos: { nombre: "Ya tienes otra sede con ese nombre." }, valores };
-    return { error: "No se pudo guardar. Intenta de nuevo.", valores };
+  if (error || !data.length) {
+    registrarError("editarSede", error);
+    if (error?.code === "23505") return conError(formData, CAMPOS_SEDE, "Ya tienes otra sede con ese nombre.", "nombre");
+    return conError(formData, CAMPOS_SEDE, MENSAJES.noGuardo);
   }
 
-  revalidatePath(`/panel/${slug}`, "layout");
-  return { ok: true, mensaje: "Datos de la sede guardados." };
+  // 4. Listo (recarga todo el panel: el nombre de la sede sale en el menú)
+  return listo(`/panel/${slug}`, "Datos de la sede guardados.");
 }

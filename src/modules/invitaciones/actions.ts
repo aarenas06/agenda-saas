@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { registrarError } from "@/lib/auth/invitaciones";
+import { registrarError } from "@/lib/acciones";
 import { exigirUsuario } from "@/lib/auth/sesion";
 import { crearClienteServidor } from "@/lib/supabase/server";
 

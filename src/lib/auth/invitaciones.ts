@@ -1,5 +1,6 @@
 import "server-only";
 
+import { registrarError } from "@/lib/acciones";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -10,14 +11,6 @@ import type { Json } from "@/lib/supabase/database.types";
  */
 
 export type ClienteAdmin = ReturnType<typeof crearClienteAdmin>;
-
-/** Solo código y mensaje: el detalle de PostgREST puede traer la fila completa (celular, cédula). */
-export function registrarError(
-  donde: string,
-  error: { code?: string; message?: string; status?: number } | null | undefined,
-) {
-  console.error(donde, error?.code ?? error?.status ?? "", error?.message ?? "");
-}
 
 export function obtenerClienteAdmin(): ClienteAdmin | null {
   try {

@@ -27,6 +27,7 @@ const correo = z
   .pipe(z.string().max(254, { error: "Correo demasiado largo" }));
 
 export const esquemaProfesional = z.object({ nombre, celular });
+export const CAMPOS_PROFESIONAL = ["nombre", "celular"] as const;
 
 export const esquemaEditarProfesional = esquemaProfesional.extend({ id: z.uuid() });
 
@@ -45,6 +46,8 @@ export const esquemaInvitacion = z.object({
     .pipe(z.uuid().nullable()),
 });
 
+export const CAMPOS_INVITACION = ["nombre", "correo", "rol"] as const;
+
 export const esquemaCambioRol = z.object({ miembro_id: z.uuid(), rol: z.enum(ROLES_INVITABLES) });
 export const esquemaActivo = z.object({
   id: z.uuid(),
@@ -56,31 +59,4 @@ export function puedeAsignarRol(rol: RolMiembro, objetivo: RolMiembro): boolean 
   if (rol === "dueno") return objetivo !== "dueno";
   if (rol === "administrador") return objetivo === "cajero" || objetivo === "profesional";
   return false;
-}
-
-export type EstadoFormulario<C extends string = string> = {
-  ok?: boolean;
-  mensaje?: string;
-  error?: string;
-  campos?: Partial<Record<C, string>>;
-  /** Lo que la persona escribió, para no borrarlo cuando hay un error. */
-  valores?: Partial<Record<C, string>>;
-};
-
-export function valoresDe<C extends string>(formData: FormData, campos: readonly C[]): Partial<Record<C, string>> {
-  const salida: Partial<Record<C, string>> = {};
-  for (const c of campos) {
-    const v = formData.get(c);
-    if (typeof v === "string") salida[c] = v;
-  }
-  return salida;
-}
-
-export function erroresPorCampo<C extends string>(error: z.ZodError, campos: readonly C[]): Partial<Record<C, string>> {
-  const salida: Partial<Record<C, string>> = {};
-  for (const issue of error.issues) {
-    const campo = issue.path[0] as C;
-    if (campos.includes(campo) && !salida[campo]) salida[campo] = issue.message;
-  }
-  return salida;
 }
