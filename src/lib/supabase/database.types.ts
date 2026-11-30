@@ -168,11 +168,42 @@ export type Database = {
           ip: string | null;
           created_at: string;
         },
-        never
+        // Solo service_role inserta a mano (los triggers hacen el resto); authenticated no tiene INSERT.
+        {
+          empresa_id?: string | null;
+          usuario_id?: string | null;
+          rol_db: string;
+          tabla: string;
+          registro_id?: string | null;
+          accion: "INSERT" | "UPDATE" | "DELETE";
+          antes?: Json | null;
+          despues?: Json | null;
+          ip?: string | null;
+        }
       >;
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      crear_empresa: {
+        Args: {
+          p_nombre: string;
+          p_slug: string;
+          p_tipo_negocio: string;
+          p_ciudad: string | null;
+          p_celular: string | null;
+          p_documento: string | null;
+          p_plan_id: string | null;
+          p_sede_nombre: string | null;
+          p_sede_direccion: string | null;
+          p_dueno_id: string;
+        };
+        Returns: string;
+      };
+      usuario_por_correo: {
+        Args: { p_correo: string };
+        Returns: string | null;
+      };
+    };
     Enums: {
       rol_miembro: RolMiembro;
       estado_empresa: EstadoEmpresa;

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { leerEnvPublico } from "@/lib/env";
 
-const RUTAS_PROTEGIDAS = ["/panel", "/admin"];
+const RUTAS_PROTEGIDAS = ["/panel", "/admin", "/cuenta"];
 const RUTAS_SOLO_INVITADOS = ["/ingresar"];
 
 function empiezaCon(ruta: string, prefijos: string[]) {

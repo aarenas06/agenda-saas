@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { NOMBRE_APP } from "@/lib/marca";
+import { esEntornoDev } from "@/modules/dev/entorno";
 import { salir } from "@/modules/auth/actions";
 
 export function BarraSuperior({ titulo, href = "/panel" }: { titulo?: string; href?: string }) {
@@ -11,11 +12,18 @@ export function BarraSuperior({ titulo, href = "/panel" }: { titulo?: string; hr
         <Link href={href} className="truncate text-base font-semibold">
           {titulo ?? NOMBRE_APP}
         </Link>
-        <form action={salir}>
-          <Button type="submit" variant="ghost" size="sm">
-            Salir
-          </Button>
-        </form>
+        <div className="flex items-center gap-1">
+          {esEntornoDev() ? (
+            <Button asChild variant="ghost" size="sm" className="text-warning">
+              <Link href="/dev">Dev</Link>
+            </Button>
+          ) : null}
+          <form action={salir}>
+            <Button type="submit" variant="ghost" size="sm">
+              Salir
+            </Button>
+          </form>
+        </div>
       </div>
     </header>
   );

@@ -28,7 +28,8 @@ Un módulo = una carpeta en `src/modules/<modulo>/` + sus tablas + sus rutas + s
    iguales a las políticas RLS.
 7. **UI**: skill `ui-minimalista`.
 8. **Pruebas**: Vitest para lógica pura (cálculos de dinero, comisiones, kardex) en `tests/unit/`.
-9. **Verifica**: `npm run verificar && npm run db:test`, y pide revisión al `revisor-seguridad`.
+9. **Panel /dev**: agrega o actualiza el módulo en `src/modules/dev/catalogo.ts` (estado, rutas y qué probar a mano).
+10. **Verifica**: `npm run verificar && npm run db:test`, y pide revisión al `revisor-seguridad`.
 
 ## Patrón de Server Action
 

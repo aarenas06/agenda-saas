@@ -29,6 +29,14 @@ export const obtenerUsuario = cache(async (): Promise<Usuario | null> => {
   return { id: data.claims.sub, email: typeof data.claims.email === "string" ? data.claims.email : null };
 });
 
+/** Claims verificados del JWT (incluye `amr`: cómo y cuándo se abrió la sesión). Redirige si no hay sesión. */
+export const obtenerClaims = cache(async (): Promise<Record<string, unknown>> => {
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims?.sub) redirect("/ingresar");
+  return data.claims as Record<string, unknown>;
+});
+
 export async function exigirUsuario(): Promise<Usuario> {
   const usuario = await obtenerUsuario();
   if (!usuario) redirect("/ingresar");

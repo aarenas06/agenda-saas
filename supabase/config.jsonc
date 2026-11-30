@@ -269,7 +269,7 @@
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 3600,
+      "otp_expiry": 86400,
 
       // Use a production-ready SMTP server
       // "smtp": {
@@ -282,13 +282,15 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Plantillas de correo. El enlace usa token_hash y lleva a /auth/confirmar, donde un botón lo
+      // canjea (así los antivirus de correo no gastan el enlace). En staging/producción se copia la
+      // misma plantilla en Authentication > Emails > Invite user.
+      "template": {
+        "invite": {
+          "subject": "Te invitaron a tu negocio",
+          "content_path": "./supabase/templates/invitacion.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

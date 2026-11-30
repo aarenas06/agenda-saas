@@ -1,0 +1,121 @@
+/**
+ * Catálogo de módulos para el panel /dev. Actualízalo en cada PR que agregue
+ * o termine un módulo (paso del skill nuevo-modulo).
+ */
+
+export type EstadoModulo = "listo" | "en_pr" | "pendiente";
+
+export type Modulo = {
+  nombre: string;
+  fase: string;
+  estado: EstadoModulo;
+  descripcion: string;
+  /** Pantallas para probar. `{empresa}` se reemplaza por el slug de Barbería Demo. */
+  rutas: { ruta: string; texto: string; quien: string }[];
+  /** Qué revisar a mano además de las pruebas automáticas. */
+  probar?: string[];
+};
+
+export const MODULOS: Modulo[] = [
+  {
+    nombre: "Ingreso y sesión",
+    fase: "Fase 0",
+    estado: "listo",
+    descripcion: "Entrar con correo y contraseña, elegir negocio, salir.",
+    rutas: [
+      { ruta: "/ingresar", texto: "Entrar", quien: "Sin sesión" },
+      { ruta: "/panel", texto: "Mis negocios", quien: "Cualquiera con sesión" },
+    ],
+    probar: ["Contraseña mala: mensaje genérico, sin decir si el correo existe."],
+  },
+  {
+    nombre: "Empresas, sedes y roles",
+    fase: "Fase 0",
+    estado: "listo",
+    descripcion: "Aislamiento entre negocios con RLS y auditoría de cambios.",
+    rutas: [{ ruta: "/panel/{empresa}", texto: "Inicio del negocio", quien: "Miembros de Barbería Demo" }],
+    probar: [
+      "Entra como otra@demo.local y abre /panel/barberia-demo: debe dar 404.",
+      "Cada rol ve un texto distinto en el inicio.",
+    ],
+  },
+  {
+    nombre: "Panel de plataforma",
+    fase: "Fase 1 · PR 1",
+    estado: "en_pr",
+    descripcion: "Crear negocios con su sede y dueño, invitar por correo, suspender y reactivar.",
+    rutas: [
+      { ruta: "/admin", texto: "Negocios", quien: "Super-admin" },
+      { ruta: "/admin/negocios/nuevo", texto: "Nuevo negocio", quien: "Super-admin" },
+      { ruta: "/cuenta/contrasena", texto: "Crear contraseña", quien: "Recién invitado" },
+    ],
+    probar: [
+      "Crea un negocio con un correo nuevo (ej. prueba1@prueba.local) y abre el correo en Mailpit.",
+      "Con la sesión de super-admin abierta, el enlace debe pedirte salir primero.",
+      "Sal, abre el enlace, crea la contraseña y verifica que entras como dueño del negocio nuevo.",
+      "Suspende Barbería Demo y entra como dueno@demo.local: aviso de solo lectura.",
+      "Crea otro negocio con dueno@demo.local: debe pedirte confirmar el vínculo.",
+    ],
+  },
+  {
+    nombre: "Menú, Inicio, Agenda y Caja (prototipo)",
+    fase: "Prototipo",
+    estado: "en_pr",
+    descripcion:
+      "Menú lateral real por rol. Inicio, Agenda y Caja son vista previa con datos de ejemplo (no guardan nada).",
+    rutas: [
+      { ruta: "/panel/{empresa}", texto: "Inicio", quien: "Dueño, administrador" },
+      { ruta: "/panel/{empresa}/agenda", texto: "Agenda", quien: "Todos" },
+      { ruta: "/panel/{empresa}/caja", texto: "Caja", quien: "Dueño, administrador, cajero" },
+    ],
+    probar: [
+      "Entra como dueño: el menú muestra todos los módulos; como cajero: solo Agenda, Caja y Clientes.",
+      "Oculta el menú con el botón de abajo y recarga: debe recordar que estaba oculto.",
+      "Agenda: toca una cita, márcala como llegó y cóbrala. Crea una cita nueva sin elegir hora: pide la hora.",
+      "Caja: agrega un corte sin elegir quién atendió y cobra: debe pedirlo. Paga con $ 50.000: muestra el cambio.",
+      "Cierra la caja sin escribir el efectivo contado: debe pedirlo.",
+      "Suspende Barbería Demo desde /admin: los botones de agendar y cobrar quedan desactivados.",
+      "Entra como profesional y abre /panel/barberia-demo/caja: debe dar 404.",
+    ],
+  },
+  {
+    nombre: "Sedes y equipo",
+    fase: "Fase 1 · PR 2",
+    estado: "pendiente",
+    descripcion: "El dueño crea sedes e invita administradores, cajeros y profesionales.",
+    rutas: [],
+  },
+  {
+    nombre: "Servicios",
+    fase: "Fase 1 · PR 3",
+    estado: "pendiente",
+    descripcion: "Servicios con precio y duración, por sede.",
+    rutas: [],
+  },
+  {
+    nombre: "Esquemas de pago",
+    fase: "Fase 1 · PR 4",
+    estado: "pendiente",
+    descripcion: "Porcentaje, sueldo fijo o ambos por profesional, con vigencia.",
+    rutas: [],
+  },
+  {
+    nombre: "Clientes",
+    fase: "Fase 1 · PR 5",
+    estado: "pendiente",
+    descripcion: "Clientes con consentimiento de datos (Ley 1581).",
+    rutas: [],
+  },
+];
+
+/** Usuarios de supabase/seed.sql. Solo existen en la base local. */
+export const USUARIOS_DEMO = [
+  { correo: "super@demo.local", rol: "Super-admin", destino: "/admin" },
+  { correo: "dueno@demo.local", rol: "Dueño · Barbería Demo", destino: "/panel/barberia-demo" },
+  { correo: "admin@demo.local", rol: "Administrador · Barbería Demo", destino: "/panel/barberia-demo" },
+  { correo: "cajero@demo.local", rol: "Cajero · Barbería Demo", destino: "/panel/barberia-demo" },
+  { correo: "profesional@demo.local", rol: "Profesional · Barbería Demo", destino: "/panel/barberia-demo" },
+  { correo: "otra@demo.local", rol: "Dueña · Salón Otra Empresa", destino: "/panel/salon-otra-empresa" },
+] as const;
+
+export const SLUG_DEMO = "barberia-demo";
