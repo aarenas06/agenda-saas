@@ -28,7 +28,8 @@ set local role authenticated;
 -- ---------- Profesional ----------
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000004"}', true);
 select is((select count(*)::int from public.miembros), 1, 'El profesional solo ve su propia membresía');
-select is((select count(*)::int from public.perfiles), 4, 'El profesional ve los nombres de su equipo');
+select is((select count(*)::int from public.perfiles), 1,
+  'El profesional solo ve su propio perfil (privacidad: nombre y celular del equipo son de dueño y administrador)');
 select throws_ok(
   $$insert into public.sedes (empresa_id, nombre) values ('e0000000-0000-0000-0000-00000000000a', 'Otra')$$,
   '42501', null, 'El profesional no crea sedes');

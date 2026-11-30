@@ -69,3 +69,11 @@ insert into public.miembros (empresa_id, usuario_id, rol, sede_id) values
   ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-8000-000000000005', 'profesional',
    '00000000-0000-4000-b000-000000000001'),
   ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-8000-000000000006', 'dueno', null);
+
+-- Profesionales de Barbería Demo: Andrés tiene cuenta (profesional@demo.local); Camilo y Johan no.
+insert into public.profesionales (empresa_id, sede_id, nombre, celular, miembro_id) values
+  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-b000-000000000001', 'Andrés', '3104567890',
+   (select id from public.miembros where usuario_id = '00000000-0000-4000-8000-000000000005')),
+  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-b000-000000000001', 'Camilo', '3156781234', null),
+  ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-b000-000000000001', 'Johan', null, null),
+  ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-b000-000000000002', 'Valentina', '3001112233', null);
