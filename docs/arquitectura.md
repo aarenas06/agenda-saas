@@ -118,6 +118,7 @@ export async function editarSede(slug: string, _previo: EstadoFormulario<CampoSe
 | `invitaciones` | Aceptar o rechazar invitaciones pendientes en `/panel` | [README](../src/modules/invitaciones/README.md) |
 | `equipo` | Profesionales y personas con acceso | [README](../src/modules/equipo/README.md) |
 | `sedes` | Datos de la sede | [README](../src/modules/sedes/README.md) |
+| `clientes` | Ficha del cliente con autorización de datos obligatoria (Ley 1581) | [README](../src/modules/clientes/README.md) |
 | `servicios` | Catálogo con precio y duración; quién hace cada uno y precio propio | [README](../src/modules/servicios/README.md) |
 | `demo`, `agenda`, `caja` | Vista previa del prototipo con datos de ejemplo (no guarda) | [README](../src/modules/demo/README.md) |
 | `dev` | Panel `/dev` para probar con cualquier rol (solo local) | [README](../src/modules/dev/README.md) |

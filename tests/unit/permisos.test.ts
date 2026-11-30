@@ -42,4 +42,10 @@ describe("matriz de permisos", () => {
     expect(ROLES.filter((r) => puede(r, "servicios.ver"))).toEqual(ROLES);
     expect(ROLES.filter((r) => puede(r, "servicios.gestionar"))).toEqual(["dueno", "administrador"]);
   });
+
+  it("clientes: el profesional no los ve; solo el dueño anonimiza", () => {
+    expect(ROLES.filter((r) => puede(r, "clientes.ver"))).toEqual(["dueno", "administrador", "cajero"]);
+    expect(ROLES.filter((r) => puede(r, "clientes.gestionar"))).toEqual(["dueno", "administrador", "cajero"]);
+    expect(ROLES.filter((r) => puede(r, "clientes.anonimizar"))).toEqual(["dueno"]);
+  });
 });
