@@ -27,6 +27,11 @@ describe("matriz de permisos", () => {
     }
   });
 
+  it("profesionales: cajero los ve (agenda), solo dueño y administrador los gestionan", () => {
+    expect(ROLES.filter((r) => puede(r, "profesionales.ver"))).toEqual(["dueno", "administrador", "cajero"]);
+    expect(ROLES.filter((r) => puede(r, "profesionales.gestionar"))).toEqual(["dueno", "administrador"]);
+  });
+
   it("cada permiso usa solo roles válidos", () => {
     for (const roles of Object.values(PERMISOS)) {
       for (const rol of roles) expect(ROLES).toContain(rol);

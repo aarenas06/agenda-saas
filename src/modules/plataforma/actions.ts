@@ -4,7 +4,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { exigirSuperAdmin } from "@/lib/auth/sesion";
-import { crearClienteAdmin } from "@/lib/supabase/admin";
+import {
+  SIN_LLAVE,
+  auditarUsoDeLlave,
+  buscarUsuarioPorCorreo,
+  descartarInvitacion,
+  invitarPorCorreo,
+  obtenerClienteAdmin,
+} from "@/lib/auth/invitaciones";
+import { registrarError } from "@/lib/acciones";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { esquemaCambioEstado, esquemaNegocio, type CampoNegocio, type EstadoFormularioNegocio } from "./schema";
 
@@ -23,11 +31,6 @@ const CAMPOS: CampoNegocio[] = [
 ];
 
 const ENLACE_OCUPADO = "Ese enlace ya lo usa otro negocio. Escribe uno distinto.";
-
-/** Solo código y mensaje: el detalle de PostgREST puede traer la fila completa (celular, cédula). */
-function registrar(donde: string, error: { code?: string; message?: string; status?: number } | null | undefined) {
-  console.error(`crearNegocio: ${donde}`, error?.code ?? error?.status ?? "", error?.message ?? "");
-}
 
 /**
  * Crea un negocio con su sede principal e invita al dueño por correo.
@@ -67,32 +70,25 @@ export async function crearNegocio(
     .eq("slug", datos.slug)
     .maybeSingle();
   if (errorSlug) {
-    registrar("revisar slug", errorSlug);
+    registrarError("crearNegocio: revisar slug", errorSlug);
     return { error: "No se pudo guardar. Intenta de nuevo.", valores };
   }
   if (ocupado) return { campos: { slug: ENLACE_OCUPADO }, valores };
 
-  let admin: ReturnType<typeof crearClienteAdmin>;
-  try {
-    admin = crearClienteAdmin();
-  } catch (e) {
-    console.error("crearNegocio:", e instanceof Error ? e.message : e);
-    return { error: "Falta configurar la llave del servidor para enviar invitaciones. Revisa el README.", valores };
-  }
+  const admin = obtenerClienteAdmin();
+  if (!admin) return { error: SIN_LLAVE, valores };
 
-  // Invitar. Si el correo nunca activó su cuenta, Supabase reenvía la invitación;
-  // si ya tiene cuenta activa (ej. es dueño de otro negocio), responde email_exists y solo se vincula.
-  let duenoId: string | null = null;
+  // Invitar. Si ya tiene cuenta activa (ej. es dueño de otro negocio) no se manda correo y solo se vincula.
+  let duenoId: string;
   let invitado = false;
-  const { data: invitacion, error: errorInvitacion } = await admin.auth.admin.inviteUserByEmail(datos.dueno_correo, {
-    data: { nombre_completo: datos.dueno_nombre },
-  });
-
-  if (!errorInvitacion && invitacion.user) {
-    duenoId = invitacion.user.id;
+  const invitacion = await invitarPorCorreo(admin, datos.dueno_correo, datos.dueno_nombre);
+  if (invitacion.tipo === "error") return { error: invitacion.mensaje, valores };
+  if (invitacion.tipo === "invitado") {
+    duenoId = invitacion.usuarioId;
     invitado = true;
-  } else if (errorInvitacion?.code === "email_exists") {
+  } else {
     // Una letra mal escrita podría darle a otra persona acceso de dueño: pedir confirmación explícita.
+    // (Solo el super-admin ve este aviso, así que no expone qué correos tienen cuenta.)
     if (formData.get("vincular_existente") !== "si") {
       return {
         confirmarVinculo: true,
@@ -100,23 +96,12 @@ export async function crearNegocio(
         valores,
       };
     }
-    const { data: existente, error: errorBusqueda } = await admin.rpc("usuario_por_correo", {
-      p_correo: datos.dueno_correo,
-    });
-    if (errorBusqueda || !existente) {
-      registrar("buscar usuario", errorBusqueda);
-      return { error: "No se pudo guardar. Intenta de nuevo.", valores };
-    }
+    const existente = await buscarUsuarioPorCorreo(admin, datos.dueno_correo);
+    if (!existente) return { error: "No se pudo guardar. Intenta de nuevo.", valores };
     duenoId = existente;
-  } else {
-    registrar("invitar", errorInvitacion);
-    if (errorInvitacion?.status === 429) {
-      return { error: "Se enviaron demasiados correos. Espera unos minutos e inténtalo de nuevo.", valores };
-    }
-    return { error: "No se pudo enviar la invitación. Revisa el correo e intenta de nuevo.", valores };
   }
 
-  const { error: errorCrear } = await supabase.rpc("crear_empresa", {
+  const { data: empresaId, error: errorCrear } = await supabase.rpc("crear_empresa", {
     p_nombre: datos.nombre,
     p_slug: datos.slug,
     p_tipo_negocio: datos.tipo_negocio,
@@ -129,41 +114,23 @@ export async function crearNegocio(
     p_dueno_id: duenoId,
   });
   if (errorCrear) {
-    registrar("crear_empresa", errorCrear);
+    registrarError("crearNegocio: crear_empresa", errorCrear);
     if (invitado) await descartarInvitacion(admin, duenoId);
     if (errorCrear.code === "23505") return { campos: { slug: ENLACE_OCUPADO }, valores };
     return { error: "No se pudo crear el negocio. Intenta de nuevo.", valores };
   }
 
-  // Usar la llave secreta también deja rastro en auditoría (sin el correo: solo id y negocio).
-  const { error: errorAuditoria } = await admin.from("auditoria").insert({
-    usuario_id: superAdmin.id,
-    rol_db: "service_role/panel-plataforma",
-    tabla: "auth.users",
-    registro_id: duenoId,
-    accion: invitado ? "INSERT" : "UPDATE",
-    despues: { motivo: invitado ? "invitacion_dueno" : "vinculo_dueno_existente", slug: datos.slug },
+  await auditarUsoDeLlave(admin, {
+    quien: superAdmin.id,
+    usuarioId: duenoId,
+    empresaId: empresaId ?? undefined,
+    invitado,
+    motivo: invitado ? "invitacion_dueno" : "vinculo_dueno_existente",
+    detalle: { slug: datos.slug },
   });
-  if (errorAuditoria) registrar("auditoría de invitación", errorAuditoria);
 
   revalidatePath("/admin");
   redirect(`/admin?creado=${encodeURIComponent(datos.slug)}${invitado ? "&invitado=1" : ""}`);
-}
-
-/**
- * Si el negocio no se pudo crear, borra la cuenta recién invitada para no dejarla
- * suelta: solo si nunca activó su cuenta y no pertenece a ningún negocio.
- */
-async function descartarInvitacion(admin: ReturnType<typeof crearClienteAdmin>, usuarioId: string) {
-  const { count, error } = await admin
-    .from("miembros")
-    .select("id", { count: "exact", head: true })
-    .eq("usuario_id", usuarioId);
-  if (error || count !== 0) return;
-  const { data } = await admin.auth.admin.getUserById(usuarioId);
-  if (!data.user || data.user.email_confirmed_at || data.user.last_sign_in_at) return;
-  const { error: errorBorrar } = await admin.auth.admin.deleteUser(usuarioId);
-  if (errorBorrar) registrar("descartar invitación", errorBorrar);
 }
 
 /** Suspende (solo lectura) o reactiva un negocio. */

@@ -121,6 +121,8 @@ export type Database = {
           rol: RolMiembro;
           sede_id: string | null;
           activo: boolean;
+          aceptado_at: string | null;
+          nombre_invitacion: string | null;
           created_at: string;
           updated_at: string;
           created_by: string | null;
@@ -130,6 +132,7 @@ export type Database = {
           empresa_id: string;
           usuario_id: string;
           rol: RolMiembro;
+          nombre_invitacion?: string | null;
           sede_id?: string | null;
           activo?: boolean;
         },
@@ -149,6 +152,29 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ]
+      >;
+      profesionales: Tabla<
+        {
+          id: string;
+          empresa_id: string;
+          sede_id: string;
+          nombre: string;
+          celular: string | null;
+          miembro_id: string | null;
+          activo: boolean;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        {
+          id?: string;
+          empresa_id: string;
+          sede_id: string;
+          nombre: string;
+          celular?: string | null;
+          miembro_id?: string | null;
+          activo?: boolean;
+        }
       >;
       super_admins: Tabla<
         { usuario_id: string; created_at: string; created_by: string | null },
@@ -198,6 +224,14 @@ export type Database = {
           p_dueno_id: string;
         };
         Returns: string;
+      };
+      mis_invitaciones: {
+        Args: Record<string, never>;
+        Returns: { miembro_id: string; empresa: string; rol: RolMiembro; created_at: string }[];
+      };
+      responder_invitacion: {
+        Args: { p_miembro: string; p_aceptar: boolean };
+        Returns: undefined;
       };
       usuario_por_correo: {
         Args: { p_correo: string };

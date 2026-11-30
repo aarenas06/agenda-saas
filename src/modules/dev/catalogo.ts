@@ -79,11 +79,26 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
-    nombre: "Sedes y equipo",
+    nombre: "Equipo y sede",
     fase: "Fase 1 · PR 2",
-    estado: "pendiente",
-    descripcion: "El dueño crea sedes e invita administradores, cajeros y profesionales.",
-    rutas: [],
+    estado: "en_pr",
+    descripcion:
+      "Profesionales con cuenta opcional (columnas de la agenda), invitar cajeros y administradores, datos de la sede.",
+    rutas: [
+      { ruta: "/panel/{empresa}/equipo", texto: "Equipo", quien: "Dueño, administrador" },
+      { ruta: "/panel/{empresa}/sedes", texto: "Sede", quien: "Dueño, administrador" },
+    ],
+    probar: [
+      "Como dueño agrega un profesional sin celular: aparece en la lista como 'Sin acceso'.",
+      "Agrega dos con el mismo nombre: debe avisar que ya existe.",
+      "El plan Piloto permite 6 profesionales activos: al llegar al tope, el botón se desactiva.",
+      "Abre a Camilo y toca 'Darle acceso' con un correo nuevo: el correo llega a Mailpit.",
+      "Invita a un cajero; luego quítale el acceso y devuélveselo.",
+      "Invita como cajero a otra@demo.local (ya tiene cuenta): la lista muestra el nombre que escribiste y 'invitación pendiente'. Entra como otra@demo.local, ve a Tus negocios y acepta.",
+      "Como administrador, abre a la dueña: no se puede editar. El administrador no ve la opción de invitar administradores.",
+      "Como profesional (Andrés), abre /panel/barberia-demo/equipo: debe dar 404.",
+      "Edita la dirección de la sede y revisa que la barra de arriba muestre el nombre nuevo.",
+    ],
   },
   {
     nombre: "Servicios",

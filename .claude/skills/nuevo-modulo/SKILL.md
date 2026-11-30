@@ -20,33 +20,52 @@ Un módulo = una carpeta en `src/modules/<modulo>/` + sus tablas + sus rutas + s
      schema.ts      esquemas Zod de entrada (crear, editar) y tipos derivados
      queries.ts     lecturas: import "server-only"; reciben la membresía, nunca empresa_id del cliente
      actions.ts     "use server"; validan con Zod, re-verifican sesión y rol, devuelven estado de formulario
-     components/    componentes; "use client" solo si hay interacción
+     components/    componentes; "use client" solo si hay interacción; un archivo por formulario o lista (~100 líneas)
+     README.md      qué hace, tablas, permisos, reglas, archivos y trampas (máximo ~100 líneas)
    ```
+   Pasos internos que no revisan permiso van en otro archivo con `import "server-only"`, nunca
+   exportados desde `actions.ts` (todo lo exportado de un archivo "use server" es una URL pública).
 5. **Rutas** en `src/app/panel/[empresa]/<modulo>/`. Cada página empieza con
    `const membresia = await exigirMembresia(slug)` y usa `puede(membresia.rol, "<permiso>")`.
 6. **Permisos**: agrega los permisos nuevos a `src/lib/auth/permisos.ts` y a `tests/unit/permisos.test.ts`,
    iguales a las políticas RLS.
 7. **UI**: skill `ui-minimalista`.
 8. **Pruebas**: Vitest para lógica pura (cálculos de dinero, comisiones, kardex) en `tests/unit/`.
-9. **Panel /dev**: agrega o actualiza el módulo en `src/modules/dev/catalogo.ts` (estado, rutas y qué probar a mano).
-10. **Verifica**: `npm run verificar && npm run db:test`, y pide revisión al `revisor-seguridad`.
+9. **README.md del módulo** y su fila en la tabla de módulos de `docs/arquitectura.md`.
+10. **Panel /dev**: agrega o actualiza el módulo en `src/modules/dev/catalogo.ts` (estado, rutas y qué probar a mano).
+11. **Verifica**: `npm run verificar && npm run db:test`, y pide revisión al `revisor-seguridad`.
 
-## Patrón de Server Action
+## Patrón de Server Action (4 pasos, ver docs/arquitectura.md)
 
 ```ts
 "use server";
-export async function crearServicio(slug: string, _previo: Estado, formData: FormData): Promise<Estado> {
-  const membresia = await exigirMembresia(slug);              // sesión + empresa desde la BD
-  if (!puede(membresia.rol, "servicios.crear")) return { error: "No tienes permiso para esto" };
-  const datos = esquemaServicio.safeParse(Object.fromEntries(formData));
-  if (!datos.success) return { campos: erroresPorCampo(datos.error) };
-  const supabase = await crearClienteServidor();               // RLS aplica con el usuario
-  const { error } = await supabase.from("servicios").insert({ ...datos.data, empresa_id: membresia.empresa.id });
-  if (error) return { error: "No se pudo guardar. Intenta de nuevo." };  // no exponer error.message
-  revalidatePath(`/panel/${slug}/servicios`);
-  return { ok: true };
+import { MENSAJES, exigirPermiso, listo, registrarError } from "@/lib/acciones";
+import { conError, leerFormulario, type EstadoFormulario } from "@/lib/formularios";
+
+export async function crearServicio(slug: string, _previo: EstadoFormulario<CampoServicio>, formData: FormData) {
+  // 1. Permiso (sesión + rol desde la BD + negocio activo)
+  const { membresia, error: sinPermiso } = await exigirPermiso(slug, "servicios.gestionar");
+  if (!membresia) return { error: sinPermiso };
+
+  // 2. Validar
+  const { datos, respuesta } = leerFormulario(esquemaServicio, formData, CAMPOS_SERVICIO);
+  if (!datos) return respuesta;
+
+  // 3. Guardar (RLS aplica con el usuario)
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("servicios").insert({ ...datos, empresa_id: membresia.empresa.id });
+  if (error) {
+    registrarError("crearServicio", error);                     // nunca error.message al usuario
+    return conError(formData, CAMPOS_SERVICIO, MENSAJES.noGuardo);
+  }
+
+  // 4. Listo
+  return listo(`/panel/${slug}/servicios`, "Servicio creado.");
 }
 ```
+
+En la pantalla: `useActionState(accion, {})`, `useAlTerminar` y `ErrorFormulario` de
+`src/components/ui/formulario.tsx`.
 
 ## Reglas
 

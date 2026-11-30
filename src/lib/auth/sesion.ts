@@ -51,6 +51,7 @@ export const obtenerMembresias = cache(async (): Promise<Membresia[]> => {
     .select("id, rol, sede_id, empresa:empresas!inner(id, nombre, slug, estado)")
     .eq("usuario_id", usuario.id)
     .eq("activo", true)
+    .not("aceptado_at", "is", null) // invitaciones pendientes no dan acceso
     .neq("empresa.estado", "baja")
     .order("created_at");
 
