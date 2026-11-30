@@ -119,3 +119,44 @@ select empresa_id, id,
        (current_date + 2)::timestamp at time zone 'America/Bogota',
        'dia_libre', 'Diligencia personal'
 from public.profesionales where nombre = 'Camilo';
+
+-- Citas de ejemplo de hoy y mañana en Barbería Demo. Si una hora no está disponible
+-- (domingo, almuerzo, día libre), esa cita simplemente no se crea.
+do $$
+declare
+  v_empresa uuid := '00000000-0000-4000-a000-000000000001';
+  v_cita record;
+begin
+  for v_cita in
+    select p.id as profesional, s.id as servicio, c.id as cliente, x.dia, x.hora, x.estado
+      from (values
+        ('Andrés', 'Corte', 'Juan Pérez', 0, '09:00', 'atendida'),
+        ('Andrés', 'Corte + barba', null, 0, '10:30', 'reservada'),
+        ('Andrés', 'Corte', 'Carlos Gómez', 0, '14:00', 'reservada'),
+        ('Camilo', 'Barba', 'Miguel Torres', 0, '09:30', 'reservada'),
+        ('Camilo', 'Corte', null, 0, '11:00', 'reservada'),
+        ('Johan', 'Corte + barba', null, 0, '10:00', 'reservada'),
+        ('Johan', 'Cejas', 'Juan Pérez', 0, '15:00', 'reservada'),
+        ('Andrés', 'Corte', 'Miguel Torres', 1, '10:00', 'reservada'),
+        ('Johan', 'Corte', null, 1, '16:00', 'reservada')
+      ) as x(profesional, servicio, cliente, dia, hora, estado)
+      join public.profesionales p on p.nombre = x.profesional and p.empresa_id = v_empresa
+      join public.servicios s on s.nombre = x.servicio and s.empresa_id = v_empresa
+      left join public.clientes c on c.nombre = x.cliente and c.empresa_id = v_empresa
+  loop
+    begin
+      insert into public.citas (empresa_id, profesional_id, servicio_id, cliente_id, inicio, estado)
+      values (v_empresa, v_cita.profesional, v_cita.servicio, v_cita.cliente,
+              ((current_date + v_cita.dia) + v_cita.hora::time) at time zone 'America/Bogota',
+              case when v_cita.estado = 'atendida' then 'en_curso' else 'reservada' end);
+      if v_cita.estado = 'atendida' then
+        update public.citas set estado = 'atendida'
+         where profesional_id = v_cita.profesional
+           and inicio = ((current_date + v_cita.dia) + v_cita.hora::time) at time zone 'America/Bogota';
+      end if;
+    exception when others then
+      null; -- hora no disponible ese día: se omite
+    end;
+  end loop;
+end;
+$$;

@@ -161,6 +161,22 @@ export const MODULOS: Modulo[] = [
     ],
   },
   {
+    nombre: "Agenda (citas)",
+    fase: "Fase 2 · PR 2",
+    estado: "listo",
+    descripcion: "Agenda del día real: citas sin cruces, horas libres, llegó sin cita y estados.",
+    rutas: [{ ruta: "/panel/{empresa}/agenda", texto: "Agenda", quien: "Todos (el profesional ve solo la suya)" }],
+    probar: [
+      "Abre la Agenda: salen las citas de ejemplo de hoy; Johan en gris antes de las 9 y en su almuerzo.",
+      "Nueva cita → Corte → Andrés: dice $ 30.000 (su precio propio) y ofrece solo horas libres.",
+      "Toca un espacio libre de la grilla: abre la cita con ese profesional y esa hora.",
+      "Abre una cita → Llegó → Atendida. Otra → Cancelar cita (pide motivo).",
+      "Nueva cita → Llegó sin cita: queda en curso a la hora actual.",
+      "Mañana: Camilo tiene día libre (columna rayada).",
+      "Como profesional (Andrés): ve solo su columna, sin nombres de clientes ni botones.",
+    ],
+  },
+  {
     nombre: "Clientes",
     fase: "Fase 1 · PR 4",
     estado: "listo",

@@ -48,4 +48,9 @@ describe("matriz de permisos", () => {
     expect(ROLES.filter((r) => puede(r, "clientes.gestionar"))).toEqual(["dueno", "administrador", "cajero"]);
     expect(ROLES.filter((r) => puede(r, "clientes.anonimizar"))).toEqual(["dueno"]);
   });
+
+  it("agenda: todos la ven; el profesional no agenda (por ahora)", () => {
+    expect(ROLES.filter((r) => puede(r, "agenda.ver"))).toEqual(ROLES);
+    expect(ROLES.filter((r) => puede(r, "agenda.gestionar"))).toEqual(["dueno", "administrador", "cajero"]);
+  });
 });

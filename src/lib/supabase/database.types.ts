@@ -16,6 +16,7 @@ type Tabla<Fila, Insertar, Relaciones = []> = {
 
 export type RolMiembro = "dueno" | "administrador" | "cajero" | "profesional";
 export type EstadoEmpresa = "activa" | "suspendida" | "baja";
+export type EstadoCita = "reservada" | "confirmada" | "en_curso" | "atendida" | "cancelada" | "no_llego";
 
 export type Database = {
   public: {
@@ -304,6 +305,37 @@ export type Database = {
           motivo: "dia_libre" | "vacaciones" | "diligencia" | "otro";
           nota?: string | null;
           activo?: boolean;
+        }
+      >;
+      citas: Tabla<
+        {
+          id: string;
+          empresa_id: string;
+          sede_id: string;
+          profesional_id: string;
+          servicio_id: string;
+          cliente_id: string | null;
+          inicio: string;
+          fin: string;
+          precio: number;
+          estado: EstadoCita;
+          origen: "panel" | "sin_cita" | "reserva_web";
+          nota: string | null;
+          motivo_cancelacion: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        {
+          empresa_id: string;
+          profesional_id: string;
+          servicio_id: string;
+          cliente_id?: string | null;
+          inicio: string;
+          estado?: EstadoCita;
+          origen?: "panel" | "sin_cita";
+          nota?: string | null;
+          motivo_cancelacion?: string | null;
         }
       >;
       super_admins: Tabla<

@@ -35,6 +35,9 @@ export const PERMISOS = {
   "clientes.ver": ["dueno", "administrador", "cajero"],
   "clientes.gestionar": ["dueno", "administrador", "cajero"],
   "clientes.anonimizar": ["dueno"],
+  // Agenda: todos la ven (el profesional, solo la suya, por RLS); agendan dueño, administrador y cajero.
+  "agenda.ver": ["dueno", "administrador", "cajero", "profesional"],
+  "agenda.gestionar": ["dueno", "administrador", "cajero"],
 } as const satisfies Record<string, readonly RolMiembro[]>;
 
 export type Permiso = keyof typeof PERMISOS;

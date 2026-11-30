@@ -65,7 +65,7 @@ export async function crearCliente(
 
   // 3. Guardar: la base pone el texto vigente de la autorización, la fecha y quién la registró
   const supabase = await crearClienteServidor();
-  const { error } = await supabase.rpc("crear_cliente", {
+  const { data: nuevoId, error } = await supabase.rpc("crear_cliente", {
     p_empresa: membresia.empresa.id,
     p_nombre: datos.nombre,
     p_celular: datos.celular,
@@ -82,7 +82,7 @@ export async function crearCliente(
   }
 
   // 4. Listo
-  return listo(ruta(slug), `${datos.nombre} quedó guardado con su autorización.`);
+  return { ...listo(ruta(slug), `${datos.nombre} quedó guardado con su autorización.`), id: nuevoId };
 }
 
 /** Corregir los datos de un cliente (derecho de rectificación). */

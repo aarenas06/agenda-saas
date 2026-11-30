@@ -121,10 +121,11 @@ export async function editarSede(slug: string, _previo: EstadoFormulario<CampoSe
 | `equipo` | Profesionales y personas con acceso | [README](../src/modules/equipo/README.md) |
 | `sedes` | Datos de la sede | [README](../src/modules/sedes/README.md) |
 | `clientes` | Ficha del cliente con autorización de datos obligatoria (Ley 1581) | [README](../src/modules/clientes/README.md) |
+| `agenda` | Agenda del día: citas sin cruces, llegó sin cita, estados | [README](../src/modules/agenda/README.md) |
 | `horarios` | Horario de la sede y de cada profesional; días libres y bloqueos | [README](../src/modules/horarios/README.md) |
 | `horarios` | Horario de la sede y de cada profesional; días libres y bloqueos | [README](../src/modules/horarios/README.md) |
 | `servicios` | Catálogo con precio y duración; quién hace cada uno y precio propio | [README](../src/modules/servicios/README.md) |
-| `demo`, `agenda`, `caja` | Vista previa del prototipo con datos de ejemplo (no guarda) | [README](../src/modules/demo/README.md) |
+| `demo`, `caja` | Vista previa de Inicio y Caja con datos de ejemplo (no guarda) | [README](../src/modules/demo/README.md) |
 | `dev` | Panel `/dev` para probar con cualquier rol (solo local) | [README](../src/modules/dev/README.md) |
 
 ## 7. Crear un módulo nuevo

@@ -14,6 +14,8 @@ export type EstadoFormulario<C extends string = string> = {
   error?: string;
   campos?: Partial<Record<C, string>>;
   valores?: Partial<Record<C, string>>;
+  /** Id de lo que se creó (ej. el cliente nuevo), para quien lo necesite enseguida. */
+  id?: string;
 };
 
 /** Lo que la persona escribió en esos campos (solo texto). */
