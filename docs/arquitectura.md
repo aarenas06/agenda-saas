@@ -96,6 +96,7 @@ export async function editarSede(slug: string, _previo: EstadoFormulario<CampoSe
 | `listo(ruta, mensaje)` | `lib/acciones.ts` | Recarga los datos de la página y devuelve el aviso de éxito. |
 | `registrarError(donde, error)` | `lib/acciones.ts` | Log del servidor sin datos personales. |
 | `useAlTerminar`, `ErrorFormulario` | `components/ui/formulario.tsx` | En la pantalla: cerrar el panel al guardar y mostrar el error general. |
+| `BotonEstado` | `components/ui/boton-estado.tsx` | Botón Desactivar / Reactivar (no borra, cambia `activo`). |
 
 ## 5. Tres trampas que no existen en PHP
 
@@ -117,6 +118,7 @@ export async function editarSede(slug: string, _previo: EstadoFormulario<CampoSe
 | `invitaciones` | Aceptar o rechazar invitaciones pendientes en `/panel` | [README](../src/modules/invitaciones/README.md) |
 | `equipo` | Profesionales y personas con acceso | [README](../src/modules/equipo/README.md) |
 | `sedes` | Datos de la sede | [README](../src/modules/sedes/README.md) |
+| `servicios` | Catálogo con precio y duración; quién hace cada uno y precio propio | [README](../src/modules/servicios/README.md) |
 | `demo`, `agenda`, `caja` | Vista previa del prototipo con datos de ejemplo (no guarda) | [README](../src/modules/demo/README.md) |
 | `dev` | Panel `/dev` para probar con cualquier rol (solo local) | [README](../src/modules/dev/README.md) |
 

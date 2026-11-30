@@ -37,4 +37,9 @@ describe("matriz de permisos", () => {
       for (const rol of roles) expect(ROLES).toContain(rol);
     }
   });
+
+  it("servicios: todos los ven, solo dueño y administrador los gestionan", () => {
+    expect(ROLES.filter((r) => puede(r, "servicios.ver"))).toEqual(ROLES);
+    expect(ROLES.filter((r) => puede(r, "servicios.gestionar"))).toEqual(["dueno", "administrador"]);
+  });
 });

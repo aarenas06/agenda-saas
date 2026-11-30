@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Aviso, useAviso } from "@/components/ui/aviso";
+import { BotonEstado } from "@/components/ui/boton-estado";
 import { PanelLateral } from "@/components/ui/panel-lateral";
 import type { AccionFormulario } from "@/lib/formularios";
 import type { RolMiembro } from "@/lib/supabase/database.types";
@@ -13,7 +14,6 @@ import { FormularioProfesional } from "./formulario-profesional";
 import { FormularioRol } from "./formulario-rol";
 import { ListaCuentas } from "./lista-cuentas";
 import { ListaProfesionales } from "./lista-profesionales";
-import { BotonEstado } from "./piezas";
 
 /**
  * Pantalla de Equipo (la "vista"). Recibe los datos ya cargados por page.tsx y

@@ -176,6 +176,50 @@ export type Database = {
           activo?: boolean;
         }
       >;
+      servicios: Tabla<
+        {
+          id: string;
+          empresa_id: string;
+          nombre: string;
+          duracion_min: number;
+          /** Pesos COP (bigint en la base, entero aquí). */
+          precio: number;
+          activo: boolean;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        {
+          id?: string;
+          empresa_id: string;
+          nombre: string;
+          duracion_min: number;
+          precio: number;
+          activo?: boolean;
+        }
+      >;
+      servicios_profesionales: Tabla<
+        {
+          id: string;
+          empresa_id: string;
+          servicio_id: string;
+          profesional_id: string;
+          /** null = cobra el precio del servicio. */
+          precio: number | null;
+          activo: boolean;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        {
+          id?: string;
+          empresa_id: string;
+          servicio_id: string;
+          profesional_id: string;
+          precio?: number | null;
+          activo?: boolean;
+        }
+      >;
       super_admins: Tabla<
         { usuario_id: string; created_at: string; created_by: string | null },
         { usuario_id: string }
@@ -210,6 +254,17 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      guardar_servicio: {
+        Args: {
+          p_empresa: string;
+          p_id: string | null;
+          p_nombre: string;
+          p_duracion_min: number;
+          p_precio: number;
+          p_profesionales: Json;
+        };
+        Returns: string;
+      };
       crear_empresa: {
         Args: {
           p_nombre: string;
