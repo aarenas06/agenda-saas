@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es-CO">
+  <body style="margin:0;padding:24px;background:#ffffff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#111111;">
+    <div style="max-width:480px;margin:0 auto;">
+      <h1 style="font-size:24px;font-weight:600;margin:0 0 16px;">Te invitaron a tu negocio</h1>
+      <p style="font-size:16px;line-height:24px;margin:0 0 24px;color:#3f3f46;">
+        Ya puedes entrar a la agenda, la caja y el inventario de tu negocio. Toca el botón para crear tu contraseña.
+      </p>
+      <p style="margin:0 0 24px;">
+        <a href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&amp;type=invite"
+           style="display:inline-block;background:#1d3557;color:#ffffff;text-decoration:none;font-size:16px;font-weight:500;padding:12px 20px;border-radius:8px;">
+          Crear mi contraseña
+        </a>
+      </p>
+      <p style="font-size:14px;line-height:20px;margin:0;color:#6b6b70;">
+        El enlace sirve una sola vez y vence en 24 horas. Si no esperabas este correo, ignóralo.
+      </p>
+    </div>
+  </body>
+</html>

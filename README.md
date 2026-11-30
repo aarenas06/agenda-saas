@@ -3,8 +3,9 @@
 SaaS multiempresa para negocios que trabajan con citas: agenda, caja, inventario y pago a profesionales.
 Piloto con una barbería de Neiva. Reglas del proyecto para Claude Code en [CLAUDE.md](CLAUDE.md).
 
-**Estado: Fase 0 (cimientos).** Incluye base de datos multiempresa con RLS y auditoría, roles,
-ingreso con correo y contraseña, selección de negocio, panel mínimo de plataforma, PWA y CI.
+**Estado: Fase 1 (configuración del negocio), en curso.** Fase 0: base de datos multiempresa con RLS y
+auditoría, roles, ingreso con correo y contraseña, selección de negocio, PWA y CI. Fase 1 hasta ahora:
+panel de plataforma para crear y suspender negocios, con invitación del dueño por correo.
 
 ## Requisitos
 
@@ -25,11 +26,12 @@ npm run db:start
 
 # 3. Ver las llaves locales
 npx supabase status
-#    Copia "API URL" y "Publishable key"
+#    Copia "API URL", "Publishable key" y "Secret key"
 
 # 4. Variables de entorno
 cp .env.example .env.local
-#    Abre .env.local y pega NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+#    Abre .env.local y pega NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+#    y SUPABASE_SECRET_KEY (esta última solo hace falta para crear negocios desde /admin)
 
 # 5. Correr las pruebas de la base de datos
 npm run db:test
@@ -51,6 +53,9 @@ Usuarios de prueba (todos con contraseña `Demo12345`, solo en local):
 | otra@demo.local | Dueña de Salón Otra Empresa (para probar aislamiento) |
 
 Para ver el celular: abre `http://<ip-de-tu-computador>:3000` desde el teléfono en la misma red wifi.
+
+Correos en local: no salen a internet. Las invitaciones se ven en Mailpit, http://127.0.0.1:54324.
+Si cambias `supabase/config.jsonc` o `supabase/templates/`, reinicia: `npx supabase stop` y `npm run db:start`.
 
 ## Comandos
 
@@ -74,6 +79,11 @@ Para ver el celular: abre `http://<ip-de-tu-computador>:3000` desde el teléfono
    (los usuarios se crean por invitación). **Authentication > Policies (Passwords)**: mínimo 10 caracteres,
    letras y números, y activa la protección contra contraseñas filtradas (plan Pro).
 3. **Authentication > URL Configuration**: Site URL = la URL de Vercel del entorno (staging o producción).
+   **Authentication > Emails > Invite user**: asunto "Te invitaron a tu negocio" y pega el contenido de
+   `supabase/templates/invitacion.html`. **Authentication > Providers > Email**: "Email OTP Expiration" = 86400
+   (24 h, para que la invitación no venza tan rápido; aplica a todos los enlaces por correo) y activa
+   **Secure password change** y **Secure email change**. Para correos reales configura un SMTP propio
+   (Authentication > Emails > SMTP Settings); el de Supabase solo manda unos pocos por hora.
 4. Aplicar migraciones a staging desde tu computador (más adelante lo hará CI):
    ```bash
    npx supabase login
@@ -86,19 +96,8 @@ Para ver el celular: abre `http://<ip-de-tu-computador>:3000` desde el teléfono
    insert into public.super_admins (usuario_id)
    select id from auth.users where email = 'tu-correo@ejemplo.com';
    ```
-6. Crear el negocio piloto (SQL Editor, mientras llega el panel de plataforma):
-   ```sql
-   -- 1) Crea el usuario del dueño en Authentication > Users, luego:
-   with e as (
-     insert into public.empresas (nombre, slug, tipo_negocio, ciudad)
-     values ('Nombre de la barbería', 'nombre-de-la-barberia', 'barberia', 'Neiva')
-     returning id
-   ), s as (
-     insert into public.sedes (empresa_id, nombre) select id, 'Principal' from e returning empresa_id
-   )
-   insert into public.miembros (empresa_id, usuario_id, rol)
-   select s.empresa_id, u.id, 'dueno' from s, auth.users u where u.email = 'correo-del-dueno@ejemplo.com';
-   ```
+6. Crear el negocio piloto: entra como super-admin a `/admin` > **Nuevo negocio**. Al dueño le llega
+   un correo para crear su contraseña.
 
 ### Vercel
 
@@ -106,7 +105,7 @@ Para ver el celular: abre `http://<ip-de-tu-computador>:3000` desde el teléfono
 2. En **Settings > Environment Variables** agrega:
    - `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` de **staging** para *Preview*.
    - Las mismas de **producción** para *Production*.
-   - (Aún no hace falta `SUPABASE_SECRET_KEY`.)
+   - `SUPABASE_SECRET_KEY` (Secret key de cada proyecto; **sin** prefijo `NEXT_PUBLIC_`), para invitar dueños.
 3. Cada pull request tendrá su vista previa; `main` es producción.
 
 ### GitHub
@@ -122,4 +121,4 @@ Para ver el celular: abre `http://<ip-de-tu-computador>:3000` desde el teléfono
 - CI falla si una llave secreta aparece en el código del navegador.
 
 Pendiente para fases siguientes: MFA obligatoria para dueños y super-admin, límite de intentos de ingreso
-por IP en la app, invitaciones por correo, recuperación de contraseña, Sentry.
+por IP en la app, recuperación de contraseña (la pantalla ya acepta enlaces de tipo recovery), Sentry.
