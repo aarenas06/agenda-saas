@@ -103,9 +103,19 @@ export const MODULOS: Modulo[] = [
   {
     nombre: "Servicios",
     fase: "Fase 1 · PR 3",
-    estado: "pendiente",
-    descripcion: "Servicios con precio y duración, por sede.",
-    rutas: [],
+    estado: "listo",
+    descripcion: "Catálogo con precio y duración, quién hace cada servicio y precio propio por profesional.",
+    rutas: [{ ruta: "/panel/{empresa}/servicios", texto: "Servicios", quien: "Dueño, administrador" }],
+    probar: [
+      "Como dueño abre Servicios: Corte sale con 'Todos · Andrés $ 30.000' (Andrés cobra más).",
+      "Crea 'Corte + cejas' con precio 32.000 y 40 min: por defecto lo hacen todos.",
+      "Crea otro llamado 'corte' (en minúscula): debe avisar que ya existe.",
+      "Escribe el precio con coma (25,5): debe pedir pesos sin centavos y no borrar lo escrito.",
+      "Abre Barba, desmarca a Johan y ponle a Camilo precio propio 18.000: la lista lo muestra.",
+      "Desmarca a todos en un servicio: sale en ámbar 'Nadie lo hace aún'.",
+      "Desactiva Cejas y reactívalo desde 'Ver desactivados'.",
+      "Como cajero o profesional abre /panel/barberia-demo/servicios: debe dar 404 (los ven en Caja y Agenda).",
+    ],
   },
   {
     nombre: "Esquemas de pago",

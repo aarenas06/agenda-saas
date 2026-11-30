@@ -97,7 +97,7 @@ export const MENU: readonly ItemMenu[] = [
     icono: "servicios",
     grupo: "gestion",
     roles: DIRECTIVOS,
-    estado: "pronto",
+    estado: "listo",
     fase: "Fase 1",
   },
   {

@@ -64,7 +64,7 @@ components/lista-cuentas.tsx
 components/formulario-profesional.tsx
 components/formulario-invitacion.tsx
 components/formulario-rol.tsx
-components/piezas.tsx           Inicial (círculo), BotonEstado (desactivar/reactivar)
+components/piezas.tsx           Inicial (círculo con la inicial)
 ```
 
 Página: `src/app/panel/[empresa]/equipo/page.tsx`. Pruebas: `tests/unit/equipo.test.ts`.

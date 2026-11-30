@@ -28,6 +28,9 @@ export const PERMISOS = {
   // Profesionales (tabla profesionales): el profesional solo se ve a sí mismo por RLS.
   "profesionales.ver": ["dueno", "administrador", "cajero"],
   "profesionales.gestionar": ["dueno", "administrador"],
+  // Servicios: todos los ven (el cajero cobra, el profesional agenda); dueño y administrador los cambian.
+  "servicios.ver": ["dueno", "administrador", "cajero", "profesional"],
+  "servicios.gestionar": ["dueno", "administrador"],
 } as const satisfies Record<string, readonly RolMiembro[]>;
 
 export type Permiso = keyof typeof PERMISOS;

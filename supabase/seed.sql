@@ -77,3 +77,18 @@ insert into public.profesionales (empresa_id, sede_id, nombre, celular, miembro_
   ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-b000-000000000001', 'Camilo', '3156781234', null),
   ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-b000-000000000001', 'Johan', null, null),
   ('00000000-0000-4000-a000-000000000002', '00000000-0000-4000-b000-000000000002', 'Valentina', '3001112233', null);
+
+-- Servicios de Barbería Demo (precios del prototipo). Todos los hacen Andrés, Camilo y Johan;
+-- Andrés cobra más el corte (precio propio). El salón tiene uno, para probar el aislamiento.
+insert into public.servicios (id, empresa_id, nombre, duracion_min, precio) values
+  ('00000000-0000-4000-a100-000000000001', '00000000-0000-4000-a000-000000000001', 'Corte', 30, 25000),
+  ('00000000-0000-4000-a100-000000000002', '00000000-0000-4000-a000-000000000001', 'Barba', 20, 15000),
+  ('00000000-0000-4000-a100-000000000003', '00000000-0000-4000-a000-000000000001', 'Corte + barba', 45, 35000),
+  ('00000000-0000-4000-a100-000000000004', '00000000-0000-4000-a000-000000000001', 'Cejas', 10, 8000),
+  ('00000000-0000-4000-a100-000000000005', '00000000-0000-4000-a000-000000000002', 'Manicure', 40, 20000);
+
+insert into public.servicios_profesionales (empresa_id, servicio_id, profesional_id, precio)
+select s.empresa_id, s.id, p.id,
+       case when p.nombre = 'Andrés' and s.nombre = 'Corte' then 30000 end
+from public.servicios s
+join public.profesionales p on p.empresa_id = s.empresa_id;
