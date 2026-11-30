@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 
 import { Campo, Selector } from "@/components/ui/campo";
-import { ErrorFormulario, useAlTerminar } from "@/components/ui/formulario";
+import { ErrorFormulario, enviarSinReiniciar, useAlTerminar } from "@/components/ui/formulario";
 import { BotonPrincipal } from "@/components/ui/opciones";
 import { formatearCOP } from "@/lib/formato";
 import type { AccionFormulario } from "@/lib/formularios";
@@ -63,7 +63,7 @@ export function FormularioServicio({
   const base = leido.success ? leido.data : null; // para mostrarlo de guía en los precios propios
 
   return (
-    <form action={enviar} className="flex flex-col gap-6" noValidate>
+    <form onSubmit={enviarSinReiniciar(enviar)} className="flex flex-col gap-6" noValidate>
       {servicio ? <input type="hidden" name="id" value={servicio.id} /> : null}
       <Campo
         nombre="nombre"
@@ -115,10 +115,6 @@ export function FormularioServicio({
                     value={p.id}
                     checked={marcado}
                     onChange={() => alternar(p.id)}
-                    // React restablece el formulario después de enviarlo: así vuelve a lo marcado, no al inicio.
-                    ref={(el) => {
-                      if (el) el.defaultChecked = marcado;
-                    }}
                     className="size-5 accent-primary"
                   />
                   <span className={cn(!marcado && "text-muted-foreground")}>{p.nombre}</span>

@@ -78,6 +78,8 @@ export type Database = {
           ciudad: string | null;
           celular: string | null;
           zona_horaria: string;
+          /** Horario semanal de atención (ver src/lib/horario.ts). */
+          horario: Json;
           activa: boolean;
           created_at: string;
           updated_at: string;
@@ -91,6 +93,7 @@ export type Database = {
           ciudad?: string | null;
           celular?: string | null;
           zona_horaria?: string;
+          horario?: Json;
           activa?: boolean;
         },
         [
@@ -161,6 +164,8 @@ export type Database = {
           nombre: string;
           celular: string | null;
           miembro_id: string | null;
+          /** Horario propio; null = el de la sede. */
+          horario: Json | null;
           activo: boolean;
           created_at: string;
           updated_at: string;
@@ -173,6 +178,7 @@ export type Database = {
           nombre: string;
           celular?: string | null;
           miembro_id?: string | null;
+          horario?: Json | null;
           activo?: boolean;
         }
       >;
@@ -274,6 +280,31 @@ export type Database = {
       textos_autorizacion: Tabla<
         { version: string; plantilla: string; vigente: boolean; created_at: string },
         { version: string; plantilla: string; vigente?: boolean }
+      >;
+      bloqueos: Tabla<
+        {
+          id: string;
+          empresa_id: string;
+          profesional_id: string;
+          inicio: string;
+          fin: string;
+          motivo: "dia_libre" | "vacaciones" | "diligencia" | "otro";
+          nota: string | null;
+          activo: boolean;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        {
+          id?: string;
+          empresa_id: string;
+          profesional_id: string;
+          inicio: string;
+          fin: string;
+          motivo: "dia_libre" | "vacaciones" | "diligencia" | "otro";
+          nota?: string | null;
+          activo?: boolean;
+        }
       >;
       super_admins: Tabla<
         { usuario_id: string; created_at: string; created_by: string | null },

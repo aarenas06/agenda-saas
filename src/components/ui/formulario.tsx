@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { startTransition, useEffect, type FormEvent } from "react";
 
 import type { EstadoFormulario } from "@/lib/formularios";
 
@@ -21,4 +21,20 @@ export function ErrorFormulario({ texto }: { texto?: string }) {
       {texto}
     </p>
   );
+}
+
+/**
+ * Envía un formulario a su acción SIN que React lo reinicie después.
+ * Úsalo en formularios con estado propio (selectores controlados, casillas): con
+ * <form action={...}> React vuelve los campos a sus valores iniciales tras enviar,
+ * y la pantalla deja de mostrar lo que la persona eligió.
+ *
+ *   <form onSubmit={enviarSinReiniciar(enviar)}>
+ */
+export function enviarSinReiniciar(enviar: (formData: FormData) => void) {
+  return (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    const datos = new FormData(evento.currentTarget);
+    startTransition(() => enviar(datos));
+  };
 }

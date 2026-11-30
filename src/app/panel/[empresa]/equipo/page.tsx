@@ -35,6 +35,7 @@ export default async function PaginaEquipo({ params }: PageProps<"/panel/[empres
           profesionales={equipo.profesionales}
           miembros={equipo.miembros}
           limite={equipo.limite}
+          rutaEquipo={`/panel/${slug}/equipo`}
           miRol={membresia.rol}
           miMiembroId={membresia.id}
           soloLectura={membresia.empresa.estado !== "activa"}

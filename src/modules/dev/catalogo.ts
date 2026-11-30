@@ -125,6 +125,42 @@ export const MODULOS: Modulo[] = [
     rutas: [],
   },
   {
+    nombre: "Horarios",
+    fase: "Fase 2 · PR 1",
+    estado: "listo",
+    descripcion: "Horario de atención de la sede, horario de cada profesional y días libres o bloqueos.",
+    rutas: [
+      { ruta: "/panel/{empresa}/sedes", texto: "Horario de la sede", quien: "Dueño, administrador" },
+      { ruta: "/panel/{empresa}/equipo", texto: "Equipo → Horario y días libres", quien: "Dueño, administrador" },
+    ],
+    probar: [
+      "En Sede, abajo, cambia el horario del sábado y guarda.",
+      "En Equipo abre a Johan → Horario y días libres: tiene almuerzo de 12 a 2 y no trabaja el sábado.",
+      "Pon la tarde del lunes empezando a las 11:00: avisa que los tramos se cruzan y no borra lo elegido.",
+      "Pon a Camilo 'Igual al horario de la sede' y guarda.",
+      "Bloquea a Andrés unas vacaciones de 3 días; luego quítalas.",
+      "Como profesional abre /panel/barberia-demo/equipo/<id>: debe dar 404.",
+    ],
+  },
+  {
+    nombre: "Horarios",
+    fase: "Fase 2 · PR 1",
+    estado: "listo",
+    descripcion: "Horario de atención de la sede, horario de cada profesional y días libres o bloqueos.",
+    rutas: [
+      { ruta: "/panel/{empresa}/sedes", texto: "Horario de la sede", quien: "Dueño, administrador" },
+      { ruta: "/panel/{empresa}/equipo", texto: "Equipo → Horario y días libres", quien: "Dueño, administrador" },
+    ],
+    probar: [
+      "En Sede, abajo, cambia el horario del sábado y guarda.",
+      "En Equipo abre a Johan → Horario y días libres: tiene almuerzo de 12 a 2 y no trabaja el sábado.",
+      "Pon la tarde del lunes empezando a las 11:00: avisa que los tramos se cruzan y no borra lo elegido.",
+      "Pon a Camilo 'Igual al horario de la sede' y guarda.",
+      "Bloquea a Andrés unas vacaciones de 3 días; luego quítalas.",
+      "Como profesional abre /panel/barberia-demo/equipo/<id>: debe dar 404.",
+    ],
+  },
+  {
     nombre: "Clientes",
     fase: "Fase 1 · PR 4",
     estado: "listo",

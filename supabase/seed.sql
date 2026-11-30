@@ -107,3 +107,15 @@ insert into public.autorizaciones_datos (empresa_id, cliente_id, otorgada, medio
 select empresa_id, id, true, 'presencial', 'seed',
        'Autorización de prueba del seed local: el cliente aceptó el tratamiento de sus datos.'
 from nuevos;
+
+-- Horarios: Johan trabaja con almuerzo de 12 a 2 y no trabaja el sábado; Camilo tiene un día libre mañana.
+update public.profesionales
+   set horario = '{"1":[["09:00","12:00"],["14:00","19:00"]],"2":[["09:00","12:00"],["14:00","19:00"]],"3":[["09:00","12:00"],["14:00","19:00"]],"4":[["09:00","12:00"],["14:00","19:00"]],"5":[["09:00","12:00"],["14:00","19:00"]],"6":[],"7":[]}'
+ where nombre = 'Johan';
+
+insert into public.bloqueos (empresa_id, profesional_id, inicio, fin, motivo, nota)
+select empresa_id, id,
+       (current_date + 1)::timestamp at time zone 'America/Bogota',
+       (current_date + 2)::timestamp at time zone 'America/Bogota',
+       'dia_libre', 'Diligencia personal'
+from public.profesionales where nombre = 'Camilo';

@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { CalendarClock, Plus } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { Aviso, useAviso } from "@/components/ui/aviso";
@@ -24,6 +25,8 @@ type Props = {
   profesionales: ProfesionalVista[];
   miembros: MiembroVista[];
   limite: number | null;
+  /** /panel/<slug>/equipo, para el enlace al horario de cada profesional. */
+  rutaEquipo: string;
   miRol: RolMiembro;
   miMiembroId: string;
   soloLectura: boolean;
@@ -46,7 +49,8 @@ type Panel =
   | { tipo: "cuenta"; id: string }
   | null;
 
-export function EquipoVista({ profesionales, miembros, limite, miRol, miMiembroId, soloLectura, acciones }: Props) {
+export function EquipoVista(props: Props) {
+  const { profesionales, miembros, limite, rutaEquipo, miRol, miMiembroId, soloLectura, acciones } = props;
   const [panel, setPanel] = useState<Panel>(null);
   const aviso = useAviso();
   const cerrar = () => setPanel(null);
@@ -115,6 +119,13 @@ export function EquipoVista({ profesionales, miembros, limite, miRol, miMiembroI
               disabled={soloLectura}
             />
             <div className="mt-6 flex flex-col gap-2 border-t pt-6">
+              <Link
+                href={`${rutaEquipo}/${profesional.id}`}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-secondary px-4 font-medium hover:bg-zinc-200"
+              >
+                <CalendarClock className="size-4" aria-hidden="true" />
+                Horario y días libres
+              </Link>
               {profesional.activo && !profesional.miembroId ? (
                 <button
                   type="button"
