@@ -92,3 +92,18 @@ select s.empresa_id, s.id, p.id,
        case when p.nombre = 'Andrés' and s.nombre = 'Corte' then 30000 end
 from public.servicios s
 join public.profesionales p on p.empresa_id = s.empresa_id;
+
+-- Clientes de Barbería Demo, cada uno con su autorización (la base no deja crear uno sin ella).
+with nuevos as (
+  insert into public.clientes (empresa_id, nombre, celular, nota, profesional_preferido_id) values
+    ('00000000-0000-4000-a000-000000000001', 'Juan Pérez', '3001234567', 'Degradado bajo, número 1',
+     (select id from public.profesionales where nombre = 'Andrés')),
+    ('00000000-0000-4000-a000-000000000001', 'Carlos Gómez', '3109876543', null, null),
+    ('00000000-0000-4000-a000-000000000001', 'Miguel Torres', null, 'Solo barba', null),
+    ('00000000-0000-4000-a000-000000000002', 'Laura Ríos', '3205551234', null, null)
+  returning id, empresa_id
+)
+insert into public.autorizaciones_datos (empresa_id, cliente_id, otorgada, medio, version, texto)
+select empresa_id, id, true, 'presencial', 'seed',
+       'Autorización de prueba del seed local: el cliente aceptó el tratamiento de sus datos.'
+from nuevos;

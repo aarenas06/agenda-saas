@@ -126,10 +126,19 @@ export const MODULOS: Modulo[] = [
   },
   {
     nombre: "Clientes",
-    fase: "Fase 1 · PR 5",
-    estado: "pendiente",
-    descripcion: "Clientes con consentimiento de datos (Ley 1581).",
-    rutas: [],
+    fase: "Fase 1 · PR 4",
+    estado: "listo",
+    descripcion: "Clientes con autorización de datos obligatoria (Ley 1581), buscador y borrado a pedido.",
+    rutas: [{ ruta: "/panel/{empresa}/clientes", texto: "Clientes", quien: "Dueño, administrador, cajero" }],
+    probar: [
+      "Busca 'juan' y luego '300123': encuentra a Juan Pérez por nombre y por celular (la URL no cambia).",
+      "Crea un cliente sin marcar 'El cliente aceptó': no se guarda y no borra lo escrito.",
+      "Créalo con la autorización: al abrirlo dice 'Autorizó el <fecha> · En persona'.",
+      "Crea otro con el celular 3001234567: avisa que ya existe.",
+      "Como cajero edita la nota de un cliente. El cajero no ve 'Borrar datos del cliente'.",
+      "Como dueño, en Carlos Gómez marca 'El cliente pidió borrar sus datos' y confirma: desaparece de la lista.",
+      "Como profesional (Andrés) abre /panel/barberia-demo/clientes: debe dar 404.",
+    ],
   },
 ];
 

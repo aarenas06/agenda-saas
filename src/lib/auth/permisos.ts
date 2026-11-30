@@ -31,6 +31,10 @@ export const PERMISOS = {
   // Servicios: todos los ven (el cajero cobra, el profesional agenda); dueño y administrador los cambian.
   "servicios.ver": ["dueno", "administrador", "cajero", "profesional"],
   "servicios.gestionar": ["dueno", "administrador"],
+  // Clientes (datos personales, Ley 1581): el profesional no los ve. Anonimizar es solo del dueño.
+  "clientes.ver": ["dueno", "administrador", "cajero"],
+  "clientes.gestionar": ["dueno", "administrador", "cajero"],
+  "clientes.anonimizar": ["dueno"],
 } as const satisfies Record<string, readonly RolMiembro[]>;
 
 export type Permiso = keyof typeof PERMISOS;

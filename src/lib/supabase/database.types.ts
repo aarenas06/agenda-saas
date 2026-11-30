@@ -220,6 +220,61 @@ export type Database = {
           activo?: boolean;
         }
       >;
+      clientes: Tabla<
+        {
+          id: string;
+          empresa_id: string;
+          nombre: string;
+          celular: string | null;
+          correo: string | null;
+          /** YYYY-MM-DD */
+          cumpleanos: string | null;
+          profesional_preferido_id: string | null;
+          nota: string | null;
+          activo: boolean;
+          anonimizado_at: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        {
+          id?: string;
+          empresa_id: string;
+          nombre: string;
+          celular?: string | null;
+          correo?: string | null;
+          cumpleanos?: string | null;
+          profesional_preferido_id?: string | null;
+          nota?: string | null;
+          activo?: boolean;
+        }
+      >;
+      autorizaciones_datos: Tabla<
+        {
+          id: string;
+          empresa_id: string;
+          cliente_id: string;
+          otorgada: boolean;
+          medio: "presencial" | "whatsapp" | "llamada" | "reserva_web";
+          version: string;
+          texto: string;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        },
+        {
+          empresa_id: string;
+          cliente_id: string;
+          otorgada: boolean;
+          medio: "presencial" | "whatsapp" | "llamada" | "reserva_web";
+          version: string;
+          texto: string;
+        }
+      >;
+      textos_autorizacion: Tabla<
+        { version: string; plantilla: string; vigente: boolean; created_at: string },
+        { version: string; plantilla: string; vigente?: boolean }
+      >;
       super_admins: Tabla<
         { usuario_id: string; created_at: string; created_by: string | null },
         { usuario_id: string }
@@ -254,6 +309,23 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      crear_cliente: {
+        Args: {
+          p_empresa: string;
+          p_nombre: string;
+          p_celular: string | null;
+          p_correo: string | null;
+          p_cumpleanos: string | null;
+          p_profesional: string | null;
+          p_nota: string | null;
+          p_medio: string;
+        };
+        Returns: string;
+      };
+      anonimizar_cliente: {
+        Args: { p_cliente: string };
+        Returns: undefined;
+      };
       guardar_servicio: {
         Args: {
           p_empresa: string;
